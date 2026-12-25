@@ -1,0 +1,23 @@
+{
+  "name": "rose-auto-detailing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rose Auto Detailing & Light Auto Care (Kingsport, TN) — Interactive Car Estimator, Booking System, Owner Inbox & Hardened Security",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/client/main.js --bundle --format=esm --minify --outfile=public/app.bundle.js",
+    "start": "node server.js",
+    "test:security": "node --test tests/security.pentest.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "firebase": "^11.2.0"
+  }
+}

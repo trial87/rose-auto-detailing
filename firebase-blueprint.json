@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Detailing & Maintenance Booking Request",
+      "description": "Customer quote/booking request submitted through the website API and managed in the Owner Inbox.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "description": "Unique booking reference ID (immutable)",
+          "maxLength": 32,
+          "pattern": "^RAD-[0-9]{4}-[A-Z0-9]{4,8}$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer full name",
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer callback phone number",
+          "maxLength": 25
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Customer email address",
+          "maxLength": 254
+        },
+        "customerUid": {
+          "type": "string",
+          "description": "Verified Firebase Auth UID if signed in when booking, or empty string for guest booking (immutable)",
+          "maxLength": 128
+        },
+        "vehicleInfo": {
+          "type": "string",
+          "description": "Vehicle year, make, and model",
+          "maxLength": 120
+        },
+        "vehicleSize": {
+          "type": "string",
+          "description": "Vehicle size class",
+          "enum": ["sedan", "suv", "truck", "oversized"]
+        },
+        "conditionLevel": {
+          "type": "string",
+          "description": "Estimated interior/exterior condition level",
+          "enum": ["light", "moderate", "heavy", "pet_hair"]
+        },
+        "selectedServices": {
+          "type": "array",
+          "description": "Selected detailing and light maintenance service IDs",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          }
+        },
+        "estimatedStartMin": {
+          "type": "number",
+          "description": "Server-calculated rough minimum starting estimate in USD"
+        },
+        "estimatedStartMax": {
+          "type": "number",
+          "description": "Server-calculated rough maximum starting estimate in USD"
+        },
+        "preferredDate": {
+          "type": "string",
+          "description": "Preferred date string YYYY-MM-DD or empty",
+          "maxLength": 20
+        },
+        "preferredWindow": {
+          "type": "string",
+          "description": "Preferred appointment window",
+          "enum": ["morning", "midday", "afternoon", "flexible"]
+        },
+        "serviceArea": {
+          "type": "string",
+          "description": "Kingsport or surrounding Tri-Cities service area",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "description": "Customer job details or questions",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Booking workflow status",
+          "enum": ["new", "quoted", "confirmed", "completed", "archived"]
+        },
+        "quotedPrice": {
+          "type": "string",
+          "description": "Owner-confirmed quote string",
+          "maxLength": 40
+        },
+        "ownerNotes": {
+          "type": "string",
+          "description": "Private owner notes for scheduling and prep",
+          "maxLength": 1000
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin channel (immutable)",
+          "maxLength": 32
+        },
+        "ipHash": {
+          "type": "string",
+          "description": "Salted truncated SHA-256 hash of requester IP (immutable)",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Server creation timestamp (immutable)"
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Last modification timestamp"
+        }
+      },
+      "required": [
+        "bookingRef",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "customerUid",
+        "vehicleInfo",
+        "vehicleSize",
+        "conditionLevel",
+        "selectedServices",
+        "estimatedStartMin",
+        "estimatedStartMax",
+        "preferredDate",
+        "preferredWindow",
+        "serviceArea",
+        "notes",
+        "status",
+        "quotedPrice",
+        "ownerNotes",
+        "source",
+        "ipHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceCatalogItem": {
+      "title": "Service Catalog Item",
+      "description": "Configurable detailing or light maintenance service with realistic starting estimate.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Service slug ID (immutable)",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "description": "Catalog category",
+          "enum": ["detailing", "maintenance"]
+        },
+        "zoneKey": {
+          "type": "string",
+          "description": "Interactive car diagram zone key",
+          "enum": ["interior", "exterior", "wax", "engine", "headlights", "maintenance", "full"],
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title",
+          "maxLength": 100
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short description",
+          "maxLength": 400
+        },
+        "includes": {
+          "type": "array",
+          "description": "List of included tasks",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          }
+        },
+        "startingPrice": {
+          "type": "number",
+          "description": "Baseline starting price in USD"
+        },
+        "priceLabel": {
+          "type": "string",
+          "description": "Displayed price label",
+          "maxLength": 60
+        },
+        "priceDisclaimer": {
+          "type": "string",
+          "description": "Job-dependency pricing note",
+          "maxLength": 200
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether service is currently offered"
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Last modification timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "zoneKey",
+        "title",
+        "summary",
+        "includes",
+        "startingPrice",
+        "priceLabel",
+        "priceDisclaimer",
+        "sortOrder",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "SecurityEvent": {
+      "title": "Security Audit Event",
+      "description": "Blocked intrusion attempt or anomaly logged server-side by Cerberus Blacksite.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "description": "Threat category identifier",
+          "maxLength": 40
+        },
+        "severity": {
+          "type": "string",
+          "description": "Threat severity level",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "path": {
+          "type": "string",
+          "description": "Sanitized request path",
+          "maxLength": 200
+        },
+        "method": {
+          "type": "string",
+          "description": "HTTP method",
+          "maxLength": 16
+        },
+        "reason": {
+          "type": "string",
+          "description": "Short reason describing blocked event",
+          "maxLength": 200
+        },
+        "ipHash": {
+          "type": "string",
+          "description": "Salted truncated SHA-256 hash of requester IP",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Server timestamp of blocked event"
+        }
+      },
+      "required": ["eventType", "severity", "path", "method", "reason", "ipHash", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Customer detailing & light maintenance bookings created via hardened backend API"
+    },
+    "/service_catalog/{serviceId}": {
+      "schema": "ServiceCatalogItem",
+      "description": "Configurable service offerings and realistic starting estimates"
+    },
+    "/security_events/{eventId}": {
+      "schema": "SecurityEvent",
+      "description": "Server-logged blocked attacks and security anomalies"
+    }
+  }
+}
