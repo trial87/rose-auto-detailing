@@ -288,7 +288,7 @@ export function createApp({ store, csrfSecret, rateLimitConfig = {} }) {
       etag: true,
       maxAge: '1h',
       setHeaders(res, filePath) {
-        if (filePath.endsWith('.html')) {
+        if (filePath.endsWith('.html') || filePath.endsWith('.css') || filePath.endsWith('.js')) {
           res.setHeader('Cache-Control', 'no-cache');
         }
       }
