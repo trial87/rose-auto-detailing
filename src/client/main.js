@@ -290,10 +290,10 @@ function renderZoneDetail() {
   const range = document.getElementById('zd-range');
   const disclaimer = document.getElementById('zd-disclaimer');
   const list = document.getElementById('zd-includes');
-  const toggleBtn = document.getElementById('zd-toggle-btn');
+  const bookBtn = document.getElementById('zd-book-btn');
 
   kicker.textContent =
-    item.category === 'maintenance' ? 'Light Maintenance Zone' : `Detailing Zone • ${VEHICLE_SIZE_RULES[state.vehicleSize].label}`;
+    item.category === 'maintenance' ? 'Light Maintenance' : VEHICLE_SIZE_RULES[state.vehicleSize].label;
   title.textContent = item.title;
   summary.textContent = item.summary;
   const r = computeServiceRange(item);
@@ -305,56 +305,25 @@ function renderZoneDetail() {
     list.appendChild(el('li', {}, inc));
   }
 
-  const inQuote = state.selectedIds.has(item.id);
-  toggleBtn.querySelector('span').textContent = inQuote ? '✓ Added — Click to Remove' : `Add ${item.title} to Estimate`;
+  const btnSpan = bookBtn?.querySelector('span');
+  if (btnSpan) {
+    btnSpan.textContent = `Book ${item.title} →`;
+  }
 
   document.querySelectorAll('.car-zone').forEach((z) => {
-    const zk = z.dataset.zone;
-    z.classList.toggle('active', zk === state.activeZone);
-    const sid = ZONE_TO_SERVICE[zk];
-    z.classList.toggle('in-quote', Boolean(sid && state.selectedIds.has(sid)));
+    z.classList.toggle('active', z.dataset.zone === state.activeZone);
   });
   document.querySelectorAll('.zone-pill').forEach((pill) => {
-    const zk = pill.dataset.zone;
-    pill.classList.toggle('active', zk === state.activeZone);
-    const sid = ZONE_TO_SERVICE[zk];
-    pill.classList.toggle('selected-dot', Boolean(sid && state.selectedIds.has(sid)));
+    pill.classList.toggle('active', pill.dataset.zone === state.activeZone);
   });
 }
 
-function renderTrayAndSyncForm() {
-  const trayList = document.getElementById('tray-list');
-  const trayTotal = document.getElementById('tray-total');
+function syncBookingFormEstimate() {
   const formEst = document.getElementById('form-est-range');
-  const byId = new Map(state.catalog.map((c) => [c.id, c]));
-
-  trayList.replaceChildren();
-  if (state.selectedIds.size === 0) {
-    trayList.appendChild(
-      el('p', { className: 'tray-empty' }, 'No services selected yet. Click any zone on the car or a service card below.')
-    );
-  } else {
-    for (const id of state.selectedIds) {
-      const item = byId.get(id);
-      if (!item) continue;
-      const r = computeServiceRange(item);
-      const row = el('div', { className: 'tray-item' });
-      const label = el('span', {}, `${item.title} (${r.min === r.max ? `$${r.min}` : `$${r.min}–$${r.max}`})`);
-      const removeBtn = el('button', { type: 'button', className: 'tray-remove', 'aria-label': `Remove ${item.title}` }, '×');
-      removeBtn.addEventListener('click', () => {
-        state.selectedIds.delete(id);
-        refreshEstimateUI();
-      });
-      row.appendChild(label);
-      row.appendChild(removeBtn);
-      trayList.appendChild(row);
-    }
-  }
-
   const total = computeTotalRange();
-  const formatted = formatRange(total.min, total.max);
-  trayTotal.textContent = formatted;
-  formEst.textContent = formatted;
+  if (formEst) {
+    formEst.textContent = formatRange(total.min, total.max);
+  }
 
   // Keep form checkboxes & selects synced
   document.querySelectorAll('#booking-services-list input[type="checkbox"]').forEach((cb) => {
@@ -364,20 +333,19 @@ function renderTrayAndSyncForm() {
   const condSel = document.getElementById('conditionLevel');
   if (sizeSel && sizeSel.value !== state.vehicleSize) sizeSel.value = state.vehicleSize;
   if (condSel && condSel.value !== state.conditionLevel) condSel.value = state.conditionLevel;
-
-  // Refresh card CTA button states
-  document.querySelectorAll('[data-toggle-service]').forEach((btn) => {
-    const sid = btn.dataset.toggleService;
-    const span = btn.querySelector('span');
-    if (span) {
-      span.textContent = state.selectedIds.has(sid) ? '✓ Selected in Quote' : btn.dataset.defaultLabel || 'Add to Quote';
-    }
-  });
 }
 
 function refreshEstimateUI() {
   renderZoneDetail();
-  renderTrayAndSyncForm();
+  syncBookingFormEstimate();
+}
+
+function jumpToBookingWithService(item) {
+  if (!item) return;
+  state.selectedIds.add(item.id);
+  refreshEstimateUI();
+  showToast(`Selected ${item.title} — finish booking below`);
+  document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function renderCatalogSections() {
@@ -411,16 +379,10 @@ function renderCatalogSections() {
     const btn = el('button', {
       type: 'button',
       className: `btn btn-sm ${item.id === 'full-detail' ? 'btn-gold' : 'btn-ghost'} btn-full gold-crack`,
-      'data-toggle-service': item.id,
-      'data-default-label': 'Select & Quote'
+      'data-toggle-service': item.id
     });
-    btn.appendChild(el('span', {}, state.selectedIds.has(item.id) ? '✓ Selected in Quote' : 'Select & Quote'));
-    btn.addEventListener('click', () => {
-      if (state.selectedIds.has(item.id)) state.selectedIds.delete(item.id);
-      else state.selectedIds.add(item.id);
-      refreshEstimateUI();
-      showToast(`${state.selectedIds.has(item.id) ? 'Added' : 'Removed'}: ${item.title}`);
-    });
+    btn.appendChild(el('span', {}, 'Book This Service →'));
+    btn.addEventListener('click', () => jumpToBookingWithService(item));
     card.appendChild(btn);
     servicesGrid.appendChild(card);
   }
@@ -440,16 +402,10 @@ function renderCatalogSections() {
     const btn = el('button', {
       type: 'button',
       className: 'btn btn-sm btn-ghost gold-crack',
-      'data-toggle-service': item.id,
-      'data-default-label': 'Add Maintenance to Booking'
+      'data-toggle-service': item.id
     });
-    btn.appendChild(el('span', {}, state.selectedIds.has(item.id) ? '✓ Selected in Quote' : 'Add Maintenance to Booking'));
-    btn.addEventListener('click', () => {
-      if (state.selectedIds.has(item.id)) state.selectedIds.delete(item.id);
-      else state.selectedIds.add(item.id);
-      refreshEstimateUI();
-      showToast(`${state.selectedIds.has(item.id) ? 'Added' : 'Removed'}: ${item.title}`);
-    });
+    btn.appendChild(el('span', {}, 'Book Maintenance →'));
+    btn.addEventListener('click', () => jumpToBookingWithService(item));
     row.appendChild(btn);
     maintGrid.appendChild(row);
   }
@@ -555,14 +511,6 @@ function wireEstimatorControls() {
     });
   });
 
-  document.querySelectorAll('[data-condition]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.conditionLevel = btn.dataset.condition;
-      document.querySelectorAll('[data-condition]').forEach((b) => b.classList.toggle('active', b === btn));
-      refreshEstimateUI();
-    });
-  });
-
   const selectZone = (zoneKey) => {
     state.activeZone = zoneKey;
     renderZoneDetail();
@@ -582,13 +530,9 @@ function wireEstimatorControls() {
     pill.addEventListener('click', () => selectZone(pill.dataset.zone));
   });
 
-  document.getElementById('zd-toggle-btn').addEventListener('click', () => {
+  document.getElementById('zd-book-btn').addEventListener('click', () => {
     const item = getServiceByZone(state.activeZone);
-    if (!item) return;
-    if (state.selectedIds.has(item.id)) state.selectedIds.delete(item.id);
-    else state.selectedIds.add(item.id);
-    refreshEstimateUI();
-    showToast(`${state.selectedIds.has(item.id) ? 'Added' : 'Removed'}: ${item.title}`);
+    jumpToBookingWithService(item);
   });
 
   document.getElementById('vehicleSize').addEventListener('change', (e) => {
@@ -598,7 +542,6 @@ function wireEstimatorControls() {
   });
   document.getElementById('conditionLevel').addEventListener('change', (e) => {
     state.conditionLevel = e.target.value;
-    document.querySelectorAll('[data-condition]').forEach((b) => b.classList.toggle('active', b.dataset.condition === state.conditionLevel));
     refreshEstimateUI();
   });
 }

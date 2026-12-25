@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=4" />
   </head>
   <body>
     <a class="sr-only" href="#main-content">Skip to main content</a>
@@ -259,15 +259,15 @@
         <div class="container">
           <div class="section-header">
             <span class="eyebrow">Interactive Whole-Car Diagram</span>
-            <h2>Click Any Part of the Car for a Rough Estimate</h2>
+            <h2>Tap Any Part of the Car for a Rough Estimate</h2>
             <p class="lead">
-              There are no rigid flat prices here &mdash; every ride is different. Pick your vehicle size and condition, then click any zone on the car diagram to inspect what&rsquo;s included and build a realistic starting estimate.
+              Click any part of the car to see what&rsquo;s included and a rough starting estimate. No set prices &mdash; every job is quoted honestly.
             </p>
           </div>
 
           <div class="estimator-controls">
             <div class="control-group">
-              <span class="control-label">1. Vehicle Size</span>
+              <span class="control-label">Pick Your Vehicle Size</span>
               <div class="segmented-row" role="group" aria-label="Vehicle size">
                 <button type="button" class="seg-btn gold-crack active" data-size="sedan">Sedan / Coupe</button>
                 <button type="button" class="seg-btn gold-crack" data-size="suv">SUV / Crossover</button>
@@ -275,22 +275,13 @@
                 <button type="button" class="seg-btn gold-crack" data-size="oversized">XL / Crew Van</button>
               </div>
             </div>
-            <div class="control-group">
-              <span class="control-label">2. Current Condition</span>
-              <div class="segmented-row" role="group" aria-label="Condition level">
-                <button type="button" class="seg-btn gold-crack" data-condition="light">Light</button>
-                <button type="button" class="seg-btn gold-crack active" data-condition="moderate">Moderate</button>
-                <button type="button" class="seg-btn gold-crack" data-condition="heavy">Heavy Soil</button>
-                <button type="button" class="seg-btn gold-crack" data-condition="pet_hair">Pet Hair</button>
-              </div>
-            </div>
           </div>
 
           <div class="estimator-grid">
             <div class="car-stage">
               <div class="stage-top-row">
-                <h3>Vehicle Zone Blueprint</h3>
-                <span class="stage-hint">Tap any highlighted section to inspect &amp; add to quote</span>
+                <h3>Interactive Car Diagram</h3>
+                <span class="stage-hint">Click a spot on the car to see starting price</span>
               </div>
 
               <div class="car-svg-wrap">
@@ -431,43 +422,28 @@
               <div class="zone-pills" role="group" aria-label="Car zone quick selector">
                 <button type="button" class="zone-pill gold-crack active" data-zone="interior">Interior</button>
                 <button type="button" class="zone-pill gold-crack" data-zone="exterior">Exterior</button>
-                <button type="button" class="zone-pill gold-crack" data-zone="wax">Wax / Sealant</button>
+                <button type="button" class="zone-pill gold-crack" data-zone="wax">Wax</button>
                 <button type="button" class="zone-pill gold-crack" data-zone="engine">Engine Bay</button>
                 <button type="button" class="zone-pill gold-crack" data-zone="headlights">Headlights</button>
-                <button type="button" class="zone-pill gold-crack" data-zone="maintenance">Oil / Maint</button>
+                <button type="button" class="zone-pill gold-crack" data-zone="maintenance">Oil &amp; Maint</button>
                 <button type="button" class="zone-pill gold-crack" data-zone="full">Full Package</button>
               </div>
             </div>
 
             <div class="estimator-side">
               <div id="zone-detail-card" class="zone-detail-card">
-                <p id="zd-kicker" class="zone-kicker">Selected Zone</p>
+                <p id="zd-kicker" class="zone-kicker">Selected Spot</p>
                 <h3 id="zd-title">Interior Deep Detail</h3>
-                <p id="zd-summary" class="service-desc">Loading estimate details&hellip;</p>
                 <div class="zone-price-row">
-                  <span class="muted">Rough Starting Range</span>
+                  <span class="muted">Rough Estimate</span>
                   <span id="zd-range" class="zone-price-big">&mdash;</span>
                 </div>
                 <p id="zd-disclaimer" class="zone-disclaimer">Depends on job &mdash; exact price confirmed on inspection.</p>
+                <p id="zd-summary" class="service-desc">Loading estimate details&hellip;</p>
                 <ul id="zd-includes" class="clean-list"></ul>
-                <button id="zd-toggle-btn" type="button" class="btn btn-gold btn-full gold-crack">
-                  <span>Add Zone to Estimate</span>
+                <button id="zd-book-btn" type="button" class="btn btn-gold btn-full gold-crack">
+                  <span>Book This Service &rarr;</span>
                 </button>
-              </div>
-
-              <div class="quote-tray">
-                <p class="zone-kicker">Your Rough Estimate Tray</p>
-                <div id="tray-list" class="tray-list">
-                  <p class="tray-empty">No services selected yet. Click any zone on the car or a service card below.</p>
-                </div>
-                <div class="tray-total-box">
-                  <span class="muted">Estimated Starting Range</span>
-                  <p id="tray-total" class="tray-total-num">$0</p>
-                  <p class="zone-disclaimer">Estimate only &mdash; no set prices. Final quote depends on vehicle condition &amp; job scope.</p>
-                </div>
-                <a id="tray-book-btn" href="#booking" class="btn btn-gold btn-full gold-crack">
-                  <span>Book Selected Services &rarr;</span>
-                </a>
               </div>
             </div>
           </div>
@@ -780,6 +756,7 @@
                     <span>Submit Booking Request</span>
                   </button>
                 </div>
+                <p class="zone-disclaimer">Limit 4 booking requests per day to prevent spam.</p>
               </form>
             </div>
 
@@ -865,6 +842,27 @@
             <p class="shield-footer-line">
               &gt; Tampering attempts, script injections, forged tokens, and snooping bots are neutralized, logged, and silently judged.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEBSITE INQUIRY BANNER -->
+      <section id="need-website" class="section section-compact" aria-label="Custom website inquiries">
+        <div class="container">
+          <div class="website-cta-box">
+            <div class="website-cta-copy">
+              <span class="eyebrow">Custom Web Design</span>
+              <h2>Need a website? Here&rsquo;s your chance.</h2>
+              <p class="lead">
+                Like how this site looks and works? Reach out directly to get a custom site built for your business or brand.
+              </p>
+            </div>
+            <div class="website-cta-actions">
+              <a href="sms:+14238636491" class="btn btn-gold gold-crack"><span>Text (423) 863-6491</span></a>
+              <a href="mailto:masonwaynerose@gmail.com?subject=Website%20Inquiry" class="btn btn-ghost gold-crack"><span>Email Mason</span></a>
+              <a href="https://www.instagram.com/mkclangy?avpt=ZHRvam9icW0yd3Qx" target="_blank" rel="noopener noreferrer" class="btn btn-ghost gold-crack"><span>DM on Instagram</span></a>
+              <a href="https://www.facebook.com/share/1Dv1NkNyAZ/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost gold-crack"><span>Facebook</span></a>
+            </div>
           </div>
         </div>
       </section>
@@ -982,6 +980,6 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="/app.bundle.js?v=3"></script>
+    <script type="module" src="/app.bundle.js?v=4"></script>
   </body>
 </html>

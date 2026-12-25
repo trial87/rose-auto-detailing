@@ -267,6 +267,30 @@
         }
       },
       "required": ["eventType", "severity", "path", "method", "reason", "ipHash", "createdAt"]
+    },
+    "BookingQuota": {
+      "title": "Daily Booking Anti-Spam Quota",
+      "description": "Server-only daily counter keyed by hashed IP/email/phone and Kingsport date to enforce 4 bookings/day max.",
+      "type": "object",
+      "properties": {
+        "dayKey": {
+          "type": "string",
+          "description": "YYYY-MM-DD in America/New_York",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "count": {
+          "type": "number",
+          "description": "Bookings submitted today for this hashed identifier",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Server timestamp of last increment"
+        }
+      },
+      "required": ["dayKey", "count", "updatedAt"]
     }
   },
   "firestore": {
@@ -281,6 +305,10 @@
     "/security_events/{eventId}": {
       "schema": "SecurityEvent",
       "description": "Server-logged blocked attacks and security anomalies"
+    },
+    "/booking_quotas/{quotaId}": {
+      "schema": "BookingQuota",
+      "description": "Server-only daily booking counters enforcing maximum 4 bookings/day per IP, email, or phone"
     }
   }
 }

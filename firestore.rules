@@ -48,6 +48,11 @@ rules_version = '2';
 //     ipHash: string (required, size <= 64)
 //     createdAt: timestamp (required)
 //
+//   Collection booking_quotas/{quotaId}:
+//     dayKey: string (required, YYYY-MM-DD in America/New_York)
+//     count: int/number (required, 1..4)
+//     updatedAt: timestamp (required)
+//
 // Access Matrix:
 //   bookings/{bookingId}:
 //     get: isAdmin() only (customers fetch projected view via GET /api/my-bookings omitting ownerNotes & ipHash)
@@ -61,6 +66,8 @@ rules_version = '2';
 //     get: isAdmin() only
 //     list: isAdmin() only with request.query.limit <= 50
 //     create, update, delete: DENIED from client (server-only via Admin SDK)
+//   booking_quotas/{quotaId}:
+//     read, write: DENIED from client (server-only via Admin SDK transaction for 4-bookings/day anti-spam cap)
 //   All other paths: DENIED
 
 service cloud.firestore {
@@ -93,6 +100,10 @@ service cloud.firestore {
       allow get: if isAdmin();
       allow list: if isAdmin() && request.query.limit <= 50;
       allow create, update, delete: if false;
+    }
+
+    match /booking_quotas/{quotaId} {
+      allow read, write: if false;
     }
 
     match /{document=**} {

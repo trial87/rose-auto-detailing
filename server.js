@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import {
   ADMIN_EMAIL,
+  DAILY_BOOKING_MAX,
   SHIELD_NAME,
   SHIELD_SUBTITLE,
   ACTIVE_DEFENSES,
@@ -14,6 +15,9 @@ import {
   createRateLimiter,
   createCsrfProtection,
   hashIp,
+  getKingsportDayKey,
+  secondsUntilKingsportMidnight,
+  buildDailyQuotaKeys,
   generateBookingRef,
   safePath
 } from './src/security.js';
@@ -54,11 +58,12 @@ export function createApp({ store, csrfSecret, rateLimitConfig = {} }) {
     onThreat
   });
   const bookingLimiter = createRateLimiter({
-    windowMs: rateLimitConfig.bookingWindowMs || 10 * 60 * 1000,
-    maxRequests: rateLimitConfig.bookingMax || 8,
+    windowMs: rateLimitConfig.bookingWindowMs || 15 * 60 * 1000,
+    maxRequests: rateLimitConfig.bookingMax || 12,
     keyPrefix: 'booking',
     onThreat
   });
+  const dailyBookingMax = rateLimitConfig.dailyBookingMax ?? DAILY_BOOKING_MAX;
 
   app.use('/api', apiLimiter);
   app.use(
@@ -210,12 +215,29 @@ export function createApp({ store, csrfSecret, rateLimitConfig = {} }) {
       }
 
       const bookingRef = generateBookingRef();
-      const created = await store.createBooking({
-        bookingRef,
-        ...validation.data,
-        customerUid,
-        ipHash: hashIp(req.ip || req.socket?.remoteAddress || 'unknown')
+      const requesterIp = req.ip || req.socket?.remoteAddress || 'unknown';
+      const dayKey = getKingsportDayKey();
+      const quotaKeys = buildDailyQuotaKeys({
+        dayKey,
+        ip: requesterIp,
+        email: validation.data.customerEmail,
+        phone: validation.data.customerPhone,
+        scopeSalt: store.quotaScopeSalt || 'rose-auto-detailing'
       });
+
+      const created = await store.createBookingWithDailyLimit(
+        {
+          bookingRef,
+          ...validation.data,
+          customerUid,
+          ipHash: hashIp(requesterIp)
+        },
+        {
+          quotaKeys,
+          maxPerDay: dailyBookingMax,
+          dayKey
+        }
+      );
 
       res.setHeader('Cache-Control', 'no-store');
       return res.status(201).json({
@@ -223,9 +245,21 @@ export function createApp({ store, csrfSecret, rateLimitConfig = {} }) {
         bookingRef,
         status: 'new',
         estimatedStartMin: validation.data.estimatedStartMin,
-        estimatedStartMax: validation.data.estimatedStartMax
+        estimatedStartMax: validation.data.estimatedStartMax,
+        remainingToday: created.remainingToday
       });
     } catch (err) {
+      if (err?.code === 'DAILY_BOOKING_LIMIT') {
+        const retryAfter = secondsUntilKingsportMidnight();
+        res.setHeader('Retry-After', String(retryAfter));
+        onThreat(req, 'daily_booking_limit', 'medium', `Daily booking spam cap (${dailyBookingMax}/day) reached`);
+        return res.status(429).json({
+          error: `Daily booking limit reached (maximum ${dailyBookingMax} requests per day). Need an update? Call or text (423) 863-6491.`,
+          code: 'DAILY_BOOKING_LIMIT',
+          maxPerDay: dailyBookingMax,
+          retryAfter
+        });
+      }
       next(err);
     }
   });

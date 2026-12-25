@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 
 export const ADMIN_EMAIL = 'masonwaynerose@gmail.com';
+export const DAILY_BOOKING_MAX = 4;
 export const SHIELD_NAME = 'CERBERUS BLACKSITE™ v9.4';
 export const SHIELD_SUBTITLE = 'Autonomous Counter-Intrusion & Zero-Trust Core';
 export const CSRF_COOKIE_NAME = '__cerberus_csrf';
@@ -21,6 +22,52 @@ const BOOT_SALT = crypto.randomBytes(32).toString('hex');
 export function hashIp(ip) {
   const safe = typeof ip === 'string' && ip.length > 0 ? ip : 'unknown';
   return crypto.createHash('sha256').update(`${BOOT_SALT}:${safe}`).digest('hex').slice(0, 24);
+}
+
+export function getKingsportDayKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${byType.year}-${byType.month}-${byType.day}`;
+}
+
+export function secondsUntilKingsportMidnight(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  }).formatToParts(date);
+  const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const h = (parseInt(byType.hour || '0', 10) || 0) % 24;
+  const m = parseInt(byType.minute || '0', 10) || 0;
+  const s = parseInt(byType.second || '0', 10) || 0;
+  const remaining = 86400 - (h * 3600 + m * 60 + s);
+  return Math.max(60, Math.min(86400, remaining));
+}
+
+function hashQuotaIdentifier(scopeSalt, prefix, dayKey, rawValue) {
+  return `${prefix}_${dayKey}_${crypto
+    .createHash('sha256')
+    .update(`${scopeSalt}:${prefix}:${dayKey}:${rawValue}`)
+    .digest('hex')
+    .slice(0, 24)}`;
+}
+
+export function buildDailyQuotaKeys({ dayKey, ip, email, phone, scopeSalt = 'rose-auto-detailing' }) {
+  const normIp = typeof ip === 'string' && ip.trim() ? ip.trim().toLowerCase() : 'unknown';
+  const normEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const normPhone = typeof phone === 'string' ? phone.replace(/\D/g, '') : '';
+  return {
+    ipKey: hashQuotaIdentifier(scopeSalt, 'ip', dayKey, normIp),
+    emailKey: normEmail ? hashQuotaIdentifier(scopeSalt, 'email', dayKey, normEmail) : null,
+    phoneKey: normPhone ? hashQuotaIdentifier(scopeSalt, 'phone', dayKey, normPhone) : null
+  };
 }
 
 export function generateBookingRef() {

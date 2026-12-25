@@ -80,6 +80,52 @@ export function createFirestoreStore() {
     return { id: ref.id, ...bookingData };
   }
 
+  async function createBookingWithDailyLimit(bookingData, { quotaKeys, maxPerDay = 4, dayKey }) {
+    const uniqueKeys = Array.from(
+      new Set([quotaKeys?.ipKey, quotaKeys?.emailKey, quotaKeys?.phoneKey].filter(Boolean))
+    );
+    const bookingRef = db.collection('bookings').doc();
+    let highestCount = 0;
+
+    await db.runTransaction(async (tx) => {
+      const quotaRefs = uniqueKeys.map((k) => db.collection('booking_quotas').doc(k));
+      const snaps = await Promise.all(quotaRefs.map((r) => tx.get(r)));
+      const nextCounts = [];
+
+      for (const snap of snaps) {
+        const cur = snap.exists ? Number(snap.data()?.count) || 0 : 0;
+        if (cur >= maxPerDay) {
+          const err = new Error(`Daily booking limit reached (${maxPerDay}/day).`);
+          err.code = 'DAILY_BOOKING_LIMIT';
+          throw err;
+        }
+        const next = cur + 1;
+        if (next > highestCount) highestCount = next;
+        nextCounts.push(next);
+      }
+
+      for (let i = 0; i < quotaRefs.length; i += 1) {
+        tx.set(quotaRefs[i], {
+          dayKey,
+          count: nextCounts[i],
+          updatedAt: FieldValue.serverTimestamp()
+        });
+      }
+
+      tx.set(bookingRef, {
+        ...bookingData,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    return {
+      id: bookingRef.id,
+      ...bookingData,
+      remainingToday: Math.max(0, maxPerDay - highestCount)
+    };
+  }
+
   async function updateBooking(id, patch) {
     const ref = db.collection('bookings').doc(id);
     const snap = await ref.get();
@@ -170,10 +216,12 @@ export function createFirestoreStore() {
   }
 
   return {
+    quotaScopeSalt: firebaseConfig.projectId,
     ensureCatalogSeeded,
     getCatalog,
     getBookingsForCustomer,
     createBooking,
+    createBookingWithDailyLimit,
     updateBooking,
     updateCatalogItem,
     logSecurityEvent,
