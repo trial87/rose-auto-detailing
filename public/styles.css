@@ -177,7 +177,7 @@ h3 {
 }
 
 /* =========================================================
-   KINTSUGI GOLD-CRACK HOVER EFFECT
+   CLICK-ONLY GRADIENT FRACTURE EFFECT
    ========================================================= */
 .gold-crack {
   position: relative;
@@ -204,8 +204,8 @@ h3 {
   pointer-events: none;
   z-index: 2;
   opacity: 0;
-  transition: opacity 220ms var(--ease-snappy);
-  filter: drop-shadow(0 0 4px rgba(244, 217, 123, 0.85)) drop-shadow(0 0 8px rgba(212, 175, 55, 0.5));
+  transition: opacity 260ms var(--ease-snappy);
+  filter: drop-shadow(0 0 4px rgba(244, 217, 123, 0.85)) drop-shadow(0 0 9px rgba(224, 122, 56, 0.55));
 }
 
 .crack-main,
@@ -221,14 +221,14 @@ h3 {
 }
 
 .crack-main {
-  stroke: rgba(246, 220, 132, 0.82);
-  stroke-width: 1.7;
+  stroke: url(#crack-grad-main);
+  stroke-width: 1.9;
 }
 
 .crack-vein {
-  stroke: rgba(212, 175, 55, 0.65);
-  stroke-width: 0.9;
-  transition-delay: 55ms;
+  stroke: url(#crack-grad-vein);
+  stroke-width: 1.05;
+  transition-delay: 45ms;
 }
 
 .crack-flash {
@@ -238,10 +238,12 @@ h3 {
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(244, 217, 123, 0.14) 48%,
-    rgba(212, 175, 55, 0.24) 52%,
-    transparent 80%
+    transparent 15%,
+    rgba(255, 240, 184, 0.14) 36%,
+    rgba(224, 122, 56, 0.22) 50%,
+    rgba(217, 107, 138, 0.18) 64%,
+    rgba(159, 182, 217, 0.12) 76%,
+    transparent 88%
   );
   transform: translateX(-125%);
   transition: transform 620ms var(--ease-snappy);
@@ -250,23 +252,12 @@ h3 {
 .gold-crack:hover,
 .gold-crack:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(244, 217, 123, 0.8);
+  border-color: rgba(224, 162, 106, 0.65);
   box-shadow:
     0 12px 28px rgba(0, 0, 0, 0.48),
-    0 0 22px rgba(212, 175, 55, 0.32),
-    inset 0 0 18px rgba(212, 175, 55, 0.12);
-}
-
-.gold-crack:hover .crack-svg,
-.gold-crack:focus-visible .crack-svg {
-  opacity: 1;
-}
-
-.gold-crack:hover .crack-main,
-.gold-crack:hover .crack-vein,
-.gold-crack:focus-visible .crack-main,
-.gold-crack:focus-visible .crack-vein {
-  stroke-dashoffset: 0;
+    0 0 18px rgba(224, 122, 56, 0.18),
+    0 0 28px rgba(159, 182, 217, 0.1),
+    inset 0 0 16px rgba(217, 107, 138, 0.08);
 }
 
 .gold-crack:hover .crack-flash,
@@ -274,8 +265,27 @@ h3 {
   transform: translateX(125%);
 }
 
+.gold-crack.is-cracking,
 .gold-crack:active {
   transform: translateY(0);
+  border-color: rgba(244, 217, 123, 0.88);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(224, 122, 56, 0.34),
+    0 0 32px rgba(217, 107, 138, 0.2),
+    inset 0 0 18px rgba(255, 240, 184, 0.12);
+}
+
+.gold-crack.is-cracking .crack-svg,
+.gold-crack:active .crack-svg {
+  opacity: 1;
+}
+
+.gold-crack.is-cracking .crack-main,
+.gold-crack.is-cracking .crack-vein,
+.gold-crack:active .crack-main,
+.gold-crack:active .crack-vein {
+  stroke-dashoffset: 0;
 }
 
 /* =========================================================

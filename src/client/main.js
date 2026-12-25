@@ -117,7 +117,91 @@ function showToast(message) {
   }, 3200);
 }
 
+const crackTimers = new WeakMap();
+
+function ensureCrackGradientDefs() {
+  if (document.getElementById('crack-gradient-defs')) return;
+  const defsSvg = document.createElementNS(SVG_NS, 'svg');
+  defsSvg.setAttribute('id', 'crack-gradient-defs');
+  defsSvg.setAttribute('class', 'sr-only');
+  defsSvg.setAttribute('aria-hidden', 'true');
+  defsSvg.setAttribute('focusable', 'false');
+  defsSvg.setAttribute('width', '0');
+  defsSvg.setAttribute('height', '0');
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+
+  const makeGrad = (id, x1, y1, x2, y2, stops) => {
+    const grad = document.createElementNS(SVG_NS, 'linearGradient');
+    grad.setAttribute('id', id);
+    grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+    grad.setAttribute('x1', x1);
+    grad.setAttribute('y1', y1);
+    grad.setAttribute('x2', x2);
+    grad.setAttribute('y2', y2);
+    for (const [offset, color] of stops) {
+      const stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      grad.appendChild(stop);
+    }
+    return grad;
+  };
+
+  defs.appendChild(
+    makeGrad('crack-grad-main', '0', '0', '100', '40', [
+      ['0%', '#FFF0B8'],
+      ['28%', '#E6B84C'],
+      ['55%', '#E07A38'],
+      ['80%', '#D96B8A'],
+      ['100%', '#9FB6D9']
+    ])
+  );
+  defs.appendChild(
+    makeGrad('crack-grad-vein', '100', '0', '0', '40', [
+      ['0%', '#F4D97B'],
+      ['40%', '#E07A38'],
+      ['75%', '#C96A8B'],
+      ['100%', '#8FA8C8']
+    ])
+  );
+
+  defsSvg.appendChild(defs);
+  document.body.prepend(defsSvg);
+}
+
+function triggerCrack(target) {
+  if (!target) return;
+  const prevTimer = crackTimers.get(target);
+  if (prevTimer) clearTimeout(prevTimer);
+  target.classList.remove('is-cracking');
+  // Force reflow so rapid repeat clicks replay the draw animation cleanly
+  void target.offsetWidth;
+  target.classList.add('is-cracking');
+  crackTimers.set(
+    target,
+    setTimeout(() => {
+      target.classList.remove('is-cracking');
+      crackTimers.delete(target);
+    }, 720)
+  );
+}
+
+function wireClickCracks() {
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    const target = e.target?.closest?.('.gold-crack');
+    if (target) triggerCrack(target);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target?.closest?.('.gold-crack');
+    if (target) triggerCrack(target);
+  });
+}
+
 function injectGoldCracks(root = document) {
+  ensureCrackGradientDefs();
   const targets = root.querySelectorAll('.gold-crack');
   targets.forEach((node, idx) => {
     if (node.dataset.crackedReady === '1') return;
@@ -1070,6 +1154,7 @@ function wireInboxModal() {
 
 // Boot
 injectGoldCracks(document);
+wireClickCracks();
 wireBeforeAfterSlider();
 wireEstimatorControls();
 wireGalleryAndLightbox();
